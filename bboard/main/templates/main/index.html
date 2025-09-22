@@ -1,0 +1,39 @@
+{% extends 'layout/basic.html' %}
+{% load static %}
+{% load django_bootstrap5 %}
+
+{% block title %}Главная{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Последние 10 объявлений</h2>
+
+    {% if announcements %}
+        <div class="announcements-grid">
+            {% for ann in announcements %}
+                <div class="announcement-card">
+                    <div class="announcement-image">
+                        {% if ann.image %}
+                            <img src="{{ ann.image.url }}" alt="{{ ann.title }}">
+                        {% else %}
+                            <img src="{% static 'main/no-image.png' %}" alt="Нет фото">
+                        {% endif %}
+                    </div>
+                    <div class="announcement-body">
+                        <h5 class="announcement-title">
+                            <a href="{% url 'main:announcement_detail' ann.pk %}">
+                                {{ ann.title }}
+                            </a>
+                        </h5>
+                        <p class="announcement-price">{{ ann.price }} ₽</p>
+                        <p class="announcement-location">{{ ann.location }}</p>
+                        <small class="text-muted">Опубликовано: {{ ann.created_at|date:"d.m.Y H:i" }}</small>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted">Объявлений пока нет.</p>
+    {% endif %}
+</div>
+{% endblock %}

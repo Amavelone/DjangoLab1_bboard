@@ -1,0 +1,85 @@
+{% extends "layout/basic.html" %}
+{% load static %}
+{% load django_bootstrap5 %}
+
+{% block title %}{{ announcement.title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-sm mb-4">
+        {% if announcement.image %}
+            <img src="{{ announcement.image.url }}" class="card-img-top img-fluid" alt="{{ announcement.title }}">
+        {% endif %}
+        
+        <div class="card-body">
+            <h2 class="card-title mb-3">{{ announcement.title }}</h2>
+            <p class="text-muted mb-2">
+                Автор: <b>{{ announcement.user.name }}</b> 
+                ({{ announcement.user.email }}) 
+                <br>
+                Опубликовано: {{ announcement.created_at|date:"d.m.Y H:i" }}
+            </p>
+            
+            <p><b>Категория:</b> {{ announcement.get_category_display }}</p>
+            <p><b>Рубрика:</b> {{ announcement.heading }}</p>
+            <p><b>Цена:</b> <span class="text-success fw-bold">{{ announcement.price }} руб.</span></p>
+            <p><b>Место:</b> {{ announcement.location }}</p>
+
+            {% if announcement.description %}
+                <hr>
+                <p>{{ announcement.description|linebreaks }}</p>
+            {% endif %}
+
+            {% if request.user == announcement.user %}
+    <div class="mt-3">
+        <a href="{% url 'main:announcement_edit' announcement.pk %}" class="btn btn-outline-primary btn-sm">Редактировать</a>
+        <a href="{% url 'main:announcement_delete' announcement.pk %}" class="btn btn-outline-danger btn-sm">Удалить</a>
+    </div>
+{% endif %}
+
+
+        </div>
+    </div>
+
+    <!-- Комментарии -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h4 class="mb-3">Комментарии</h4>
+
+            {% if comments %}
+                <ul class="list-group mb-3">
+                    {% for comment in comments %}
+                        <li class="list-group-item d-flex justify-content-between align-items-start">
+                            <div>
+                                <b>{{ comment.user.name }}</b>
+                                <small class="text-muted ms-2">— {{ comment.created_at|date:"d.m.Y H:i" }}</small>
+                                <p class="mb-0 mt-2">{{ comment.content|linebreaks }}</p>
+                            </div>
+
+                            <div class="ms-3 text-end">
+                                {% if request.user == comment.user %}
+                                    <a href="{% url 'main:comment_edit' comment.pk %}" class="btn btn-sm btn-outline-primary mb-1">Ред.</a>
+                                    <a href="{% url 'main:comment_delete' comment.pk %}" class="btn btn-sm btn-outline-danger">Удалить</a>
+                                {% endif %}
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="text-muted">Комментариев пока нет.</p>
+            {% endif %}
+
+            <!-- Форма добавления (только для вошедших) -->
+            {% if user.is_authenticated %}
+                <form method="post">
+                    {% csrf_token %}
+                    {% bootstrap_form form %}
+                    <button type="submit" class="btn btn-primary">Отправить</button>
+                </form>
+            {% else %}
+                <p><a href="{% url 'main:login' %}">Войдите</a>, чтобы оставить комментарий.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

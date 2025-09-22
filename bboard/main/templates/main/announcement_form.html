@@ -1,0 +1,45 @@
+{% extends "layout/basic.html" %}
+{% load django_bootstrap5 %}
+
+{% block title %}Новое объявление{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Добавить объявление</h2>
+    <form method="post" enctype="multipart/form-data" id="announcementForm">
+        {% csrf_token %}
+        {% bootstrap_form form %}
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+    </form>
+</div>
+
+<script>
+    const categorySelect = document.getElementById("id_category");
+    const headingSelect = document.getElementById("id_heading");
+
+    const choices = {
+        "realty": [
+            ["housing", "Жилье"],
+            ["storage", "Склады"],
+            ["garage", "Гаражи"]
+        ],
+        "transport": [
+            ["passenger", "Легковой"],
+            ["cargo", "Грузовой"]
+        ]
+    };
+
+    categorySelect.addEventListener("change", function() {
+        const category = this.value;
+        headingSelect.innerHTML = ""; // очистка
+        if (choices[category]) {
+            choices[category].forEach(function(opt) {
+                const option = document.createElement("option");
+                option.value = opt[0];
+                option.textContent = opt[1];
+                headingSelect.appendChild(option);
+            });
+        }
+    });
+</script>
+{% endblock %}

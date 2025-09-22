@@ -1,0 +1,67 @@
+{% extends "layout/basic.html" %}
+{% load static %}
+{% load django_bootstrap5 %}
+
+{% block title %}{{ category }} - Объявления{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-3">
+        Объявления категории: 
+        <span class="text-primary">
+            {{ category|title }}
+        </span>
+    </h2>
+
+    <!-- Поиск -->
+    <form method="get" class="mb-4 d-flex">
+        <input type="text" name="q" class="form-control me-2"
+               placeholder="Поиск по названию..."
+               value="{{ query }}">
+        <button type="submit" class="btn btn-outline-primary">Найти</button>
+    </form>
+
+    {% if announcements %}
+        <div class="announcements-grid">
+            {% for ann in announcements %}
+                <div class="announcement-card">
+                    <div class="announcement-image">
+                        {% if ann.image %}
+                            <img src="{{ ann.image.url }}" alt="{{ ann.title }}">
+                        {% else %}
+                            <img src="{% static 'main/no-image.png' %}" alt="Нет фото">
+                        {% endif %}
+                    </div>
+                    <div class="announcement-body">
+                        <h5 class="announcement-title">
+                            <a href="{% url 'main:announcement_detail' ann.pk %}">
+                                {{ ann.title }}
+                            </a>
+                        </h5>
+                        <p class="announcement-price">{{ ann.price }} ₽</p>
+                        <p class="announcement-location">{{ ann.location }}</p>
+                        <small class="text-muted">Опубликовано: {{ ann.created_at|date:"d.m.Y H:i" }}</small>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Пагинация -->
+        <nav aria-label="Страницы" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">Назад</a></li>
+                {% endif %}
+
+                <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">Вперёд</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% else %}
+        <p class="text-muted">Объявлений в этой категории пока нет.</p>
+    {% endif %}
+</div>
+{% endblock %}

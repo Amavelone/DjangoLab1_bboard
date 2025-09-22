@@ -1,0 +1,56 @@
+{% extends "layout/basic.html" %}
+{% load static %}
+{% load django_bootstrap5 %}
+
+{% block title %}Мои объявления{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Мои объявления</h2>
+    
+    <a href="{% url 'main:add_announcement' %}" class="btn btn-primary mb-3">Добавить объявление</a>
+    
+    {% if announcements %}
+        <div class="announcements-grid">
+            {% for ann in announcements %}
+                <div class="announcement-card">
+                    <div class="announcement-image">
+                        {% if ann.image %}
+                            <img src="{{ ann.image.url }}" alt="{{ ann.title }}">
+                        {% else %}
+                            <img src="{% static 'main/no-image.png' %}" alt="Нет фото">
+                        {% endif %}
+                    </div>
+                    <div class="announcement-body">
+                        <h5 class="announcement-title">
+                            <a href="{% url 'main:announcement_detail' ann.pk %}">
+                                {{ ann.title }}
+                            </a>
+                        </h5>
+                        <p class="announcement-price">{{ ann.price }} ₽</p>
+                        <p class="announcement-location">{{ ann.location }}</p>
+                        <small class="text-muted">Опубликовано: {{ ann.created_at|date:"d.m.Y H:i" }}</small>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <nav aria-label="Страницы" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Назад</a></li>
+                {% endif %}
+
+                <li class="page-item active"><span class="page-link">{{ page_obj.number }}</span></li>
+                
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Вперёд</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% else %}
+        <p>У вас пока нет объявлений.</p>
+    {% endif %}
+</div>
+{% endblock %}

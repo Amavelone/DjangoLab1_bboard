@@ -1,0 +1,73 @@
+{% load django_bootstrap5 %}
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>{% block title %}Главная{% endblock %} - Доска
+        объявлений</title>
+    {% bootstrap_css %}
+    <link rel="stylesheet" type="text/css" href="{% static 'main/style.css' %}">
+    {% bootstrap_javascript %}  
+</head>
+
+<body class="container-fluid">
+    <header class="mb-4">
+        <h1 class="display-1 text-center">Объявления</h1>
+    </header>
+    <nav class="row navbar navbar-expand-md bg-light">
+        <div class="col container">
+            <a class="navbar-brand" href="{% url 'main:index' %}">Главная</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+  
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+    <div class="navbar-nav">
+        {% if user.is_authenticated %}
+            <!-- Если пользователь вошёл -->
+            <div class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#">Профиль</a>
+                <div class="dropdown-menu">
+                    <a class="dropdown-item" href="{% url 'main:my_announcements' %}">Мои объявления</a>
+                    <a class="dropdown-item" href="{% url 'main:change_name' %}">Изменить имя</a>
+                    <a class="dropdown-item" href="{% url 'main:change_pass' %}">Изменить пароль</a>
+                    <a class="dropdown-item" href="{% url 'main:change_email' %}">Изменить email</a>
+                    <a class="dropdown-item" href="{% url 'main:delete_profile' %}">Удалить профиль</a>
+                </div>
+            </div>
+            <a class="nav-link" href="{% url 'main:logout' %}">Выход</a>
+        {% else %}
+            <!-- Если пользователь НЕ вошёл -->
+            <a class="nav-link" href="{% url 'main:register' %}">Регистрация</a>
+            <a class="nav-link" href="{% url 'main:login' %}">Вход</a>
+        {% endif %}
+    </div>
+</div>
+        </div>
+    </nav>
+    <div class="row">
+        <nav class="col-md-auto nav flex-column bg-light">
+            <span class="nav-link root" >Недвижимость</span>
+            <a class="nav-link" href="{% url 'main:other' category='housing' %}">Жилье</a>
+            <a class="nav-link" href="{% url 'main:other' category='storage' %}">Склады</a>
+            <a class="nav-link" href="{% url 'main:other' category='garage' %}">Гаражи</a>
+            <span class="nav-link root" >Транспорт</span>
+            <a class="nav-link" href="{% url 'main:other' category='passenger' %}">Легковой</a>
+            <a class="nav-link" href="{% url 'main:other' category='cargo' %}">Грузовой</a>
+            <a class="nav-link root" href="{% url 'main:other' page='about' %}">О сайте</a>
+        </nav>
+        <main class="col py-2">
+            {% bootstrap_messages %}
+            {% block content %}
+            {% endblock %}
+        </main>
+    </div>
+    <footer class="mt-3">
+        <p class="text-end fst-italic">&copy; читатели.</p>
+    </footer>
+</body>
+
+</html>
